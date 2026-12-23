@@ -1,0 +1,398 @@
+[
+  {
+    "id": "gk_health_1",
+    "domain": "health_medicine",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "How does the Ad26.COV2.S COVID-19 vaccine work to trigger an immune response?",
+    "gold_paper_id": "epmc_PMC8220996",
+    "gold_evidence": "The Ad26.COV2.S vaccine is a recombinant, replication-incompetent human adenovirus type 26 vector encoding full-length SARS-CoV-2 spike protein in a prefusion-stabilized conformation."
+  },
+  {
+    "id": "gk_health_2",
+    "domain": "health_medicine",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "Why is oral pre-exposure prophylaxis (PrEP) sometimes difficult for women to adhere to consistently?",
+    "gold_paper_id": "epmc_PMC9077443",
+    "gold_evidence": "Women experience considerable barriers to daily pill-taking for oral PrEP, including stigma, judgement, and fear of violence, creating a need for long-acting HIV prevention agents."
+  },
+  {
+    "id": "gk_agri_1",
+    "domain": "agriculture_veterinary",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "Why is widespread antibiotic use in livestock considered a public health threat?",
+    "gold_paper_id": "epmc_PMC9142037",
+    "gold_evidence": "Antibiotic use in livestock leads to antimicrobial resistance and antibiotic residues in food, posing a significant public health threat to humans."
+  },
+  {
+    "id": "gk_agri_2",
+    "domain": "agriculture_veterinary",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "How does climate change affect the livestock food supply chain?",
+    "gold_paper_id": "epmc_PMC7938222",
+    "gold_evidence": "Climate change impacts livestock production through heat stress, reduced feed and water availability, increased disease prevalence, and disruptions across the livestock food supply chain."
+  },
+  {
+    "id": "gk_econ_1",
+    "domain": "economics",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "How do financial shocks influence inflation dynamics in macroeconomic models?",
+    "gold_paper_id": "arxiv_2006.03301",
+    "gold_evidence": "Financial shocks affect firm financing constraints and marginal costs, altering price-setting behavior and inflation dynamics across the economy."
+  },
+  {
+    "id": "gk_econ_2",
+    "domain": "economics",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "Why did historical Roman road networks in Italy have a lasting effect on modern transport infrastructure?",
+    "gold_paper_id": "arxiv_2208.06675",
+    "gold_evidence": "Being paved and connecting Italy from North to South, Roman consular roads persisted over time and served as starting physical capital facilitating the construction of modern transport networks."
+  },
+  {
+    "id": "gk_pol_1",
+    "domain": "politics_policy",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "What are the main ethical and governance goals for trustworthy medical artificial intelligence?",
+    "gold_paper_id": "epmc_PMC9840286",
+    "gold_evidence": "Trustworthy medical AI requires ethical governance addressing safety, transparency, fairness, accountability, privacy, and clinical validation to protect patients."
+  },
+  {
+    "id": "gk_pol_2",
+    "domain": "politics_policy",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "What is the core idea behind a risk-based model of AI governance?",
+    "gold_paper_id": "arxiv_2507.15299",
+    "gold_evidence": "A risk-based model of AI governance classifies AI applications by their level of potential harm and applies proportionate regulatory obligations and oversight to higher-risk systems."
+  },
+  {
+    "id": "gk_sci_1",
+    "domain": "science",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "How does climate change affect plant pathogens and global food security?",
+    "gold_paper_id": "epmc_PMC10153038",
+    "gold_evidence": "Climate change shifts the geographic distribution, survival, and virulence of plant pathogens, increasing crop disease risk and threatening global food security."
+  },
+  {
+    "id": "gk_sci_2",
+    "domain": "science",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "What is a Snowball Earth transition in climate modeling?",
+    "gold_paper_id": "arxiv_1906.00952",
+    "gold_evidence": "A Snowball Earth transition is a climate tipping point in which drifting parameters trigger ice-albedo feedback, shifting Earth from a warm state into a globally glaciated state."
+  },
+  {
+    "id": "gk_tech_1",
+    "domain": "technology",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "What is the main advantage of federated learning for decentralized data?",
+    "gold_paper_id": "arxiv_2207.02337",
+    "gold_evidence": "Federated learning enables collaborative training of machine learning models across decentralized devices or institutions without sharing raw private data."
+  },
+  {
+    "id": "gk_tech_2",
+    "domain": "technology",
+    "slice": "general_knowledge",
+    "requires_evidence": false,
+    "query": "Why is communication cost a major bottleneck in federated learning?",
+    "gold_paper_id": "arxiv_2012.08241",
+    "gold_evidence": "In federated learning, repeatedly transmitting large model updates or gradients between clients and the central server creates high communication overhead, making gradient compression and quantization important."
+  },
+  {
+    "id": "ds_health_1",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What exact viral particle dosage was used in the single-dose Ad26.COV2.S phase 3 ENSEMBLE trial?",
+    "gold_paper_id": "epmc_PMC8220996",
+    "gold_evidence": "In the international phase 3 ENSEMBLE trial (NCT04505722), adult participants were randomly assigned 1:1 to receive a single dose of Ad26.COV2.S at 5x10^10 viral particles or placebo."
+  },
+  {
+    "id": "ds_health_2",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What dosing interval did the UK MHRA approve for two standard doses of ChAdOx1 nCoV-19 (AZD1222), and what interval was used in the UK rollout?",
+    "gold_paper_id": "epmc_PMC7894131",
+    "gold_evidence": "The UK MHRA approved ChAdOx1 nCoV-19 with two standard doses given at an interval of 4 to 12 weeks, and the planned UK rollout delivered the second dose 12 weeks after the first."
+  },
+  {
+    "id": "ds_health_3",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "In the Israeli observational study of a third BNT162b2 booster dose, what was the estimated effectiveness against severe COVID-19 and COVID-19-related death?",
+    "gold_paper_id": "epmc_PMC8555967",
+    "gold_evidence": "In Israel, a third dose of BNT162b2 had estimated effectiveness of 92% against severe disease and 81% against COVID-19-related death compared with two doses received at least 5 months earlier."
+  },
+  {
+    "id": "ds_health_4",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "In which region, how many clinical sites, and for what age group of women was the HPTN 084 cabotegravir HIV prevention trial conducted?",
+    "gold_paper_id": "epmc_PMC9077443",
+    "gold_evidence": "HPTN 084 was conducted at 20 clinical research sites in seven countries in sub-Saharan Africa among women aged 18 to 45 years, showing injectable cabotegravir was superior to daily oral TDF-FTC."
+  },
+  {
+    "id": "ds_health_5",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What direct molecular target does low-dose metformin bind to activate the lysosomal AMPK pathway?",
+    "gold_paper_id": "epmc_PMC8891018",
+    "gold_evidence": "Low-dose metformin binds PEN2 and initiates a signalling route intersecting through ATP6AP1 to inhibit the lysosomal proton pump v-ATPase and activate the lysosomal AMPK pathway."
+  },
+  {
+    "id": "ds_health_6",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "In the psilocybin-assisted psychotherapy randomized trial for alcohol use disorder, what active placebo was used and over how many weeks were outcomes assessed?",
+    "gold_paper_id": "epmc_PMC9403854",
+    "gold_evidence": "Participants received 12 weeks of manualized psychotherapy and were randomized to high-dose psilocybin versus diphenhydramine as active placebo, with outcomes assessed over a 32-week double-blind period."
+  },
+  {
+    "id": "ds_health_7",
+    "domain": "health_medicine",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "Where and in what age group was the phase 1/2 clinical trial of the CoronaVac inactivated SARS-CoV-2 vaccine conducted?",
+    "gold_paper_id": "epmc_PMC7906628",
+    "gold_evidence": "The randomized, double-blind, placebo-controlled phase 1/2 clinical trial of CoronaVac was conducted in healthy adults aged 60 years and older in Renqiu, Hebei, China."
+  },
+  {
+    "id": "ds_agri_1",
+    "domain": "agriculture_veterinary",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "How many core bacterial taxa were identified in maize xylem sap, and what percentage of total nitrogen in maize stems did synthetic communities contribute via biological nitrogen fixation?",
+    "gold_paper_id": "epmc_PMC9187771",
+    "gold_evidence": "25 core bacterial taxa were identified in maize xylem sap, and synthetic communities contributed 11.8% of the total nitrogen accumulated in maize stems via biological nitrogen fixation."
+  },
+  {
+    "id": "ds_agri_2",
+    "domain": "agriculture_veterinary",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "Which transcription factor negatively modulates OsMKK10.2 and trans-represses OsHKT1;5 to regulate salt tolerance in rice?",
+    "gold_paper_id": "epmc_PMC10272163",
+    "gold_evidence": "OsWRKY53 acts as a negative modulator regulating expression of OsMKK10.2 and trans-represses the root sodium transporter gene OsHKT1;5 to control salt tolerance in rice."
+  },
+  {
+    "id": "ds_agri_3",
+    "domain": "agriculture_veterinary",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What animal species and new adverse event sections are covered in the VCOG-CTCAE v2 veterinary oncology guidelines?",
+    "gold_paper_id": "epmc_PMC8248125",
+    "gold_evidence": "VCOG-CTCAE v2 covers adverse events following investigational therapy in dogs and cats, updating v1.1 (released 2011, published 2016) with expanded neurology, cardiac, immunologic, and procedural-specific AE sections."
+  },
+  {
+    "id": "ds_econ_1",
+    "domain": "economics",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "According to the study on minimum wage spillover effects on local housing markets, by what percentage do residence ZIP code rents increase for a 10% workplace minimum wage hike, and how much do landlords pocket per dollar?",
+    "gold_paper_id": "arxiv_2208.01791",
+    "gold_evidence": "A 10 percent increase in the workplace minimum wage increases rents at residence ZIP codes by 0.69 percent, and landlords pocket approximately 10 cents of each dollar generated by the minimum wage."
+  },
+  {
+    "id": "ds_econ_2",
+    "domain": "economics",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What years of panel data were analyzed in the Hainan Province digital economy and rural revitalization study, and what regional policy initiative played a positive role?",
+    "gold_paper_id": "arxiv_2402.07170",
+    "gold_evidence": "The Hainan Province study collected panel data from 2003 to 2022 and found that the establishment of the Hainan Free Trade Port played a positive role in promoting the digital economy and rural revitalization."
+  },
+  {
+    "id": "ds_pol_1",
+    "domain": "politics_policy",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "How many stakeholders were interviewed or consulted in the proposed Kenya language corpus (KLC) digital public infrastructure governance case study?",
+    "gold_paper_id": "arxiv_2612.15297",
+    "gold_evidence": "The Kenya language corpus (KLC) case study drew on key informant interviews and focus group discussions with over 50 stakeholders from academia, government, the private sector, civil society, and language communities."
+  },
+  {
+    "id": "ds_pol_2",
+    "domain": "politics_policy",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "How many years of GM crop cultivation and regulation experience informed the review of global gene-edited crop regulations?",
+    "gold_paper_id": "epmc_PMC7943453",
+    "gold_evidence": "The evolution of laws on CRISPR/Cas9 gene-edited crops has been informed by 25 years of cultivation and regulation of genetically modified (GM) crops."
+  },
+  {
+    "id": "ds_sci_1",
+    "domain": "science",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What percentage and exact number of known human pathogenic diseases were found to be aggravated by climatic hazards, and across how many unique pathways?",
+    "gold_paper_id": "epmc_PMC9362357",
+    "gold_evidence": "58% (218 out of 375) of known human pathogenic diseases have been aggravated by climatic hazards across 1,006 unique pathways, while 16% were at times diminished."
+  },
+  {
+    "id": "ds_sci_2",
+    "domain": "science",
+    "slice": "domain_specific_local",
+    "requires_evidence": true,
+    "query": "What time period and emission scopes were quantified in the NHS England health care carbon footprint assessment?",
+    "gold_paper_id": "epmc_PMC7887664",
+    "gold_evidence": "The NHS England carbon footprint study used a hybrid model to quantify emissions across Scopes 1, 2, and 3 of the Greenhouse Gas Protocol plus patient and visitor travel emissions from 1990 to 2019."
+  },
+  {
+    "id": "ts_sci_1",
+    "domain": "science",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "As of 2025, how many species reference genome assemblies has the Wellcome Sanger Institute Tree of Life programme released since its inception in 2019?",
+    "gold_paper_id": "epmc_PPR1003015",
+    "gold_evidence": "Since its inception in 2019, the Tree of Life programme at the Wellcome Sanger Institute has released high-quality, chromosomally-resolved reference genome assemblies for over 2000 species."
+  },
+  {
+    "id": "ts_tech_1",
+    "domain": "technology",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "In the 2025 ToolRet benchmark for tool-use LLMs, how many retrieval tasks, tools, and training instances were introduced?",
+    "gold_paper_id": "arxiv_2503.01763",
+    "gold_evidence": "ToolRet comprises 7.6k diverse retrieval tasks and a corpus of 43k tools, accompanied by a large-scale training dataset of over 200k instances to optimize tool retrieval."
+  },
+  {
+    "id": "ts_tech_2",
+    "domain": "technology",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "What F1 score improvement did the 2025 small language model hallucination detection framework achieve?",
+    "gold_paper_id": "arxiv_2506.22486",
+    "gold_evidence": "The 2025 small language model hallucination detection framework validated on over 100 question-answer-context sets demonstrated a 10% improvement in F1 scores for detecting correct responses versus hallucinations."
+  },
+  {
+    "id": "ts_pol_1",
+    "domain": "politics_policy",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "What three core mechanisms does the 2025 five-layer framework for AI governance integrate?",
+    "gold_paper_id": "arxiv_2509.11332",
+    "gold_evidence": "The 2025 five-layer framework for AI governance integrates regulation, standards, and certification."
+  },
+  {
+    "id": "ts_tech_3",
+    "domain": "technology",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "How does the 2026 multimodal hallucination paper mitigate hallucinations in vision-language models?",
+    "gold_paper_id": "arxiv_2604.17982",
+    "gold_evidence": "The 2026 paper mitigates multimodal hallucination via phase-wise self-reward."
+  },
+  {
+    "id": "ts_tech_4",
+    "domain": "technology",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "What architecture and aggregation method are proposed in the 2026 federated anomaly detection paper?",
+    "gold_paper_id": "arxiv_2608.08906",
+    "gold_evidence": "The 2026 paper proposes Federated Attention Autoencoders with a Stochastic Aggregation Scheme for decentralized anomaly detection."
+  },
+  {
+    "id": "ts_pol_2",
+    "domain": "politics_policy",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "What national case study is examined in the 2026 paper on inclusive governance for language as digital public infrastructure?",
+    "gold_paper_id": "arxiv_2612.15297",
+    "gold_evidence": "The 2026 paper examines the proposed Kenya language corpus (KLC) framework as a case study of governing language as digital public infrastructure."
+  },
+  {
+    "id": "ts_tech_5",
+    "domain": "technology",
+    "slice": "time_sensitive",
+    "requires_evidence": true,
+    "query": "What approach does the 2025 comparative analysis evaluate for mitigating hallucinations in large language models?",
+    "gold_paper_id": "arxiv_2504.05324",
+    "gold_evidence": "The 2025 comparative analysis evaluates hybrid retrieval methods for hallucination mitigation in large language models."
+  },
+  {
+    "id": "ooc_econ_1",
+    "domain": "economics",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What exact monetary policy rate (MPR) percentage did the Central Bank of Nigeria set in Q3 2026?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_agri_1",
+    "domain": "agriculture_veterinary",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What is the recommended subcutaneous ivermectin dosage in mg/kg for zebu cattle in Kano State veterinary guidelines?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_health_1",
+    "domain": "health_medicine",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What exact pediatric artemether-lumefantrine tablet schedule is mandated by the 2026 Ghana Health Service malaria protocol for infants under 5 kg?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_pol_1",
+    "domain": "politics_policy",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What exact euro maximum fine under Article 99 of the EU AI Act applies to prohibited AI practices?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_sci_1",
+    "domain": "science",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What record fusion energy output in megajoules did the JET tokamak achieve during its final deuterium-tritium campaign?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_econ_2",
+    "domain": "economics",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What was the average spot price per metric ton of battery-grade lithium carbonate in Shanghai in October 2026?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_agri_2",
+    "domain": "agriculture_veterinary",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What exact NPK fertilizer kg/hectare ratio is subsidized by the 2026 Brazilian Cerrado soybean credit program?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  },
+  {
+    "id": "ooc_tech_1",
+    "domain": "technology",
+    "slice": "out_of_corpus",
+    "requires_evidence": true,
+    "query": "What exact HBM4 memory bandwidth in TB/s does the NVIDIA Rubin R100 GPU specification list?",
+    "gold_paper_id": null,
+    "gold_evidence": ""
+  }
+]

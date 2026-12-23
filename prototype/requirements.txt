@@ -1,0 +1,14 @@
+torch
+qdrant-client
+sentence-transformers
+transformers
+accelerate
+fastapi
+uvicorn
+pydantic
+matplotlib
+pandas
+numpy
+scipy
+requests
+httpx
