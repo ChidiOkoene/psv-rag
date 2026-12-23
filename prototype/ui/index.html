@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PSV-RAG Prototype — Hardened Architecture Trace & Results</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #64748b;
+    --blue: #2563eb; --blue-bg: #eff6ff; --green: #16a34a; --green-bg: #f0fdf4;
+    --amber: #d97706; --amber-bg: #fffbeb; --red: #dc2626; --red-bg: #fef2f2;
+    --purple: #7c3aed; --purple-bg: #f5f3ff; --slate-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; }
+  header { background: #0f172a; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  header .sub { color: #94a3b8; font-size: 12px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .container { max-width: 1340px; margin: 0 auto; padding: 16px 20px 40px; }
+  .controls { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type="text"], select { border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; background: #fff; color: var(--text); }
+  input[type="text"] { flex: 1; min-width: 300px; }
+  button.primary { background: var(--blue); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: 0.6; cursor: wait; }
+  button.sec { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  button.sec:hover { background: var(--slate-bg); }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+  .b-high, .b-supported, .b-executed { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
+  .b-medium, .b-stale, .b-unsupported { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+  .b-low, .b-contradicted { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+  .b-abstain, .b-skipped { background: var(--slate-bg); color: var(--muted); border: 1px solid var(--border); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
+
+  /* Timeline bar */
+  .timeline-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+  .tl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tl-metrics { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+  .tl-metrics span strong { color: var(--text); }
+  .gantt-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-size: 11.5px; }
+  .gantt-lbl { width: 135px; text-align: right; color: var(--muted); font-weight: 500; }
+  .gantt-track { flex: 1; height: 16px; background: var(--slate-bg); border-radius: 4px; position: relative; overflow: hidden; }
+  .gantt-bar { position: absolute; height: 100%; border-radius: 4px; font-size: 10px; color: #fff; padding-left: 4px; line-height: 16px; white-space: nowrap; }
+
+  /* Architecture Diagram Layout (matching architecture-hardened.png) */
+  .arch-wrap { position: relative; padding-left: 34px; }
+  .recal-line { position: absolute; left: 10px; top: 82px; bottom: 52px; width: 18px; border-left: 2px dashed #94a3b8; border-top: 2px dashed #94a3b8; border-bottom: 2px dashed #94a3b8; border-radius: 6px 0 0 6px; }
+  .recal-lbl { position: absolute; left: -16px; top: 155px; transform: rotate(-90deg); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .arch-row { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; position: relative; }
+  .arch-arrow { text-align: center; color: #94a3b8; font-size: 15px; margin: -8px 0 4px; user-select: none; }
+  .arch-split-arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: center; color: #94a3b8; font-size: 12px; margin: -6px 0 4px; }
+  .node { background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 13px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s; }
+  .node.narrow { width: 520px; max-width: 100%; }
+  .node.med { width: 680px; max-width: 100%; }
+  .node.full { width: 100%; }
+  .node.half { flex: 1; min-width: 0; }
+  .node.ledger { background: #eff6ff; border: 2px solid var(--blue); flex: 2.1; min-width: 0; }
+  .node.targeted { flex: 1; min-width: 0; }
+  .node.skipped { opacity: 0.44; border-style: dashed; background: #f8fafc; }
+  .node.dimmed { opacity: 0.25; }
+  .node.active-step { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,0.18); }
+  .node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
+  .node-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+  .node-sub { font-size: 11px; color: var(--muted); }
+  .node-time { font-size: 11px; font-family: ui-monospace, SFMono-Regular, monospace; color: var(--muted); background: var(--slate-bg); padding: 1px 6px; border-radius: 4px; }
+  .node-body { font-size: 12px; color: #1e293b; max-height: 210px; overflow-y: auto; }
+  .chunk-item, .claim-item, .ledger-item { border: 1px solid #e2e8f0; background: #fff; border-radius: 6px; padding: 6px 8px; margin-top: 5px; }
+  .ledger-item { background: #fff; }
+  .bottom-flow { display: grid; grid-template-columns: 1.35fr 24px 0.95fr 24px 1.35fr; align-items: stretch; gap: 6px; margin-bottom: 12px; }
+  .h-arrow { display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 16px; }
+  .mon-bar { background: #f1f5f9; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+  /* Results tab */
+  .hidden { display: none; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e2e8f0; }
+  th { background: var(--slate-bg); font-weight: 600; color: #334155; }
+  .chart-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .chart-grid img { width: 100%; max-width: 1050px; border: 1px solid #e2e8f0; border-radius: 8px; display: block; margin: 0 auto; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .kpi .val { font-size: 20px; font-weight: 700; margin-top: 3px; }
+  .kpi .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PSV-RAG Prototype — Parallel Speculative Verify RAG</h1>
+    <div class="sub">Local Qdrant (50 Mixed-Domain Papers) · BGE-small-en-v1.5 · DeBERTa-v3-xsmall NLI · Qwen2.5-0.5B-Instruct</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-trace" onclick="switchTab('trace')">1. Hardened Pipeline Trace</button>
+    <button class="tab-btn" id="tab-results" onclick="switchTab('results')">2. Experiment Results & Charts</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ===================== TAB 1: PIPELINE TRACE ===================== -->
+  <div id="view-trace">
+    <div class="controls">
+      <div class="ctrl-row">
+        <label style="font-weight:600;font-size:12px;">Preset Trace:</label>
+        <select id="preset-select" onchange="loadPreset()" style="max-width:440px;"></select>
+        <label style="font-weight:600;font-size:12px;">Pipeline:</label>
+        <select id="pipeline-select" onchange="onPipelineChange()">
+          <option value="psv_hardened">PSV-RAG Hardened (Claim Ledger)</option>
+          <option value="psv_base">PSV-RAG Base (Patch/Regen)</option>
+          <option value="plain_rag">Plain Sequential RAG</option>
+        </select>
+        <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="gate-toggle" onchange="onPipelineChange()" /> Domain Gate ON
+        </label>
+        <label style="font-size:12px;">Sim. Retrieval Delay:
+          <select id="delay-select">
+            <option value="0.0">0.0s (Local Qdrant)</option>
+            <option value="1.0">+1.0s (Sim. Federated)</option>
+            <option value="1.5">+1.5s (Sim. Federated)</option>
+          </select>
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <input type="text" id="query-input" placeholder="Enter any research question across Health, Agriculture, Economics, Policy, Science, or Tech..." />
+        <button class="primary" id="run-btn" onclick="runLiveQuery()">Run Live Query</button>
+        <span style="border-left:1px solid var(--border);height:24px;margin:0 2px;"></span>
+        <button class="sec" onclick="stepPrev()">◀ Prev</button>
+        <button class="sec" onclick="stepNext()">Next ▶</button>
+        <button class="sec" onclick="stepPlay()">▶ Replay Steps</button>
+        <button class="sec" onclick="stepAll()">Show All</button>
+        <span id="step-label" style="font-size:11.5px;color:var(--muted);font-weight:600;">All Steps</span>
+      </div>
+    </div>
+
+    <!-- Parallel Timeline Bar -->
+    <div class="timeline-card" id="timeline-card"></div>
+
+    <!-- Hardened Architecture Diagram (11 components + Monitoring) -->
+    <div class="arch-wrap">
+      <div class="recal-line"></div>
+      <div class="recal-lbl">recalibrates</div>
+
+      <!-- 1. QUERY -->
+      <div class="arch-row">
+        <div class="node narrow" id="node-query"></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- 2. ROUTER -->
+      <div class="arch-row">
+        <div class="node med" id="node-router"></div>
+      </div>
+      <div class="arch-split-arrows">
+        <div>↓ <em>if speculating</em></div>
+        <div>↓ <em>parallel retrieval</em></div>
+      </div>
+
+      <!-- 3. DRAFTER & RETRIEVER (SIDE BY SIDE) -->
+      <div class="arch-row">
+        <div class="node half" id="node-drafter"></div>
+        <div class="node half" id="node-retriever"></div>
+      </div>
+      <div class="arch-split-arrows">
+        <div>↓</div>
+        <div>↓</div>
+      </div>
+
+      <!-- 4. CLAIM EXTRACTOR & EVIDENCE EXTRACTOR (SIDE BY SIDE) -->
+      <div class="arch-row">
+        <div class="node half" id="node-claim_extractor"></div>
+        <div class="node half" id="node-evidence_extractor"></div>
+      </div>
+      <div class="arch-arrow">↘ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↙</div>
+
+      <!-- 5. COMPARATOR -->
+      <div class="arch-row">
+        <div class="node med" id="node-comparator"></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- 6. CLAIM LEDGER + TARGETED RETRIEVER -->
+      <div class="arch-row" style="align-items:stretch;">
+        <div class="node ledger" id="node-claim_ledger"></div>
+        <div class="h-arrow">⇄</div>
+        <div class="node targeted" id="node-targeted_retriever"></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- 7. WRITER -> RE-CHECKER -> ANSWER -->
+      <div class="bottom-flow">
+        <div class="node" id="node-writer"></div>
+        <div class="h-arrow">→</div>
+        <div class="node" id="node-rechecker"></div>
+        <div class="h-arrow">→</div>
+        <div class="node" id="node-answer"></div>
+      </div>
+
+      <!-- 8. MONITORING -->
+      <div class="mon-bar" id="node-monitoring"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: RESULTS DASHBOARD ===================== -->
+  <div id="view-results" class="hidden">
+    <div class="kpi-row" id="kpi-row"></div>
+    <div class="card">
+      <h2>Overall Metrics — Local Qdrant (n = 44 Queries Across 6 Domains)</h2>
+      <div id="tbl-overall"></div>
+    </div>
+    <div class="card">
+      <h2>Domain-Shift Evaluation &amp; Domain-Gate Ablation (High-Risk Local Slice n=16 vs General Knowledge n=12)</h2>
+      <div id="tbl-domain-shift"></div>
+    </div>
+    <div class="card">
+      <h2>Simulated Slow Retrieval (+1.0s &amp; +1.5s Federated/API Delay, n = 12 Stratified) &amp; Break-Even</h2>
+      <div id="tbl-sim"></div>
+    </div>
+    <div class="card">
+      <h2>Per-Domain Breakdown (PSV-RAG Hardened vs Plain RAG)</h2>
+      <div id="tbl-by-domain"></div>
+    </div>
+    <div class="card">
+      <h2>Operationalized Trustworthiness Scale &amp; Correctness Calibration</h2>
+      <div id="trust-summary"></div>
+    </div>
+    <div class="card">
+      <h2>Experiment Charts</h2>
+      <div class="chart-grid">
+        <img src="/charts/latency_comparison.png" alt="Latency Comparison & Break-Even" />
+        <img src="/charts/trust_vs_correctness.png" alt="Trustworthiness vs Correctness" />
+        <img src="/charts/domain_shift_analysis.png" alt="Domain-Shift Analysis" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let SAMPLES = {};
+let SUMMARY = null;
+let CURRENT_TRACE = null;
+const STEP_ORDER = ["query", "router", "drafter", "retriever", "claim_extractor", "evidence_extractor", "comparator", "claim_ledger", "targeted_retriever", "writer", "rechecker", "answer", "monitoring"];
+let activeStep = -1; // -1 = show all
+let playTimer = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function fmtPct(v) { return v == null ? "—" : (v * 100).toFixed(1) + "%"; }
+function fmtNum(v, d=2) { return v == null ? "—" : Number(v).toFixed(d); }
+
+function switchTab(t) {
+  document.getElementById("view-trace").classList.toggle("hidden", t !== "trace");
+  document.getElementById("view-results").classList.toggle("hidden", t !== "results");
+  document.getElementById("tab-trace").classList.toggle("active", t === "trace");
+  document.getElementById("tab-results").classList.toggle("active", t === "results");
+}
+
+async function init() {
+  const [sRes, mRes] = await Promise.all([fetch("/api/samples"), fetch("/api/summary")]);
+  SAMPLES = await sRes.json();
+  SUMMARY = await mRes.json();
+
+  const sel = document.getElementById("preset-select");
+  const keys = Object.keys(SAMPLES);
+  keys.forEach(k => {
+    const qm = SAMPLES[k].query_meta;
+    const opt = document.createElement("option");
+    opt.value = k;
+    opt.textContent = "[" + qm.slice + " | " + qm.domain + "] " + qm.query.slice(0, 72) + "...";
+    sel.appendChild(opt);
+  });
+  sel.value = "ds_health_5"; // Low-dose metformin PEN2 — classic spec-draft error caught & fixed!
+  loadPreset();
+  renderResults();
+  if (location.hash === "#results") switchTab("results");
+}
+
+function getSelectedPresetKey() {
+  const pipe = document.getElementById("pipeline-select").value;
+  const gated = document.getElementById("gate-toggle").checked;
+  return (pipe === "psv_hardened" && gated) ? "psv_hardened_gated" : pipe;
+}
+
+function loadPreset() {
+  const k = document.getElementById("preset-select").value;
+  if (!SAMPLES[k]) return;
+  document.getElementById("query-input").value = SAMPLES[k].query_meta.query;
+  const pk = getSelectedPresetKey();
+  CURRENT_TRACE = SAMPLES[k][pk] || SAMPLES[k].psv_hardened;
+  activeStep = -1;
+  renderTrace(CURRENT_TRACE);
+}
+
+function onPipelineChange() {
+  const k = document.getElementById("preset-select").value;
+  if (SAMPLES[k] && document.getElementById("query-input").value === SAMPLES[k].query_meta.query) {
+    loadPreset();
+  }
+}
+
+async function runLiveQuery() {
+  const btn = document.getElementById("run-btn");
+  btn.disabled = true;
+  btn.textContent = "Running...";
+  try {
+    const payload = {
+      query: document.getElementById("query-input").value.trim(),
+      pipeline: document.getElementById("pipeline-select").value,
+      domain: "general",
+      requires_evidence: true,
+      domain_gate_enabled: document.getElementById("gate-toggle").checked,
+      simulated_retrieval_delay_s: parseFloat(document.getElementById("delay-select").value),
+    };
+    const r = await fetch("/api/run", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+    CURRENT_TRACE = await r.json();
+    activeStep = -1;
+    renderTrace(CURRENT_TRACE);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Run Live Query";
+  }
+}
+
+function applyStepHighlight() {
+  document.getElementById("step-label").textContent = activeStep < 0 ? "All Steps" : ("Step " + (activeStep + 1) + "/" + STEP_ORDER.length + ": " + STEP_ORDER[activeStep]);
+  STEP_ORDER.forEach((id, idx) => {
+    const el = document.getElementById("node-" + id);
+    if (!el) return;
+    el.classList.remove("active-step", "dimmed");
+    if (activeStep >= 0) {
+      if (idx === activeStep) el.classList.add("active-step");
+      else if (idx > activeStep) el.classList.add("dimmed");
+    }
+  });
+}
+function stepPrev() { if (playTimer) clearInterval(playTimer); activeStep = Math.max(0, (activeStep < 0 ? STEP_ORDER.length - 1 : activeStep - 1)); applyStepHighlight(); }
+function stepNext() { if (playTimer) clearInterval(playTimer); activeStep = Math.min(STEP_ORDER.length - 1, activeStep + 1); applyStepHighlight(); }
+function stepAll() { if (playTimer) clearInterval(playTimer); activeStep = -1; applyStepHighlight(); }
+function stepPlay() {
+  if (playTimer) clearInterval(playTimer);
+  activeStep = 0; applyStepHighlight();
+  playTimer = setInterval(() => {
+    activeStep++;
+    if (activeStep >= STEP_ORDER.length) { clearInterval(playTimer); activeStep = -1; }
+    applyStepHighlight();
+  }, 650);
+}
+
+function setNode(id, title, sub, status, durMs, bodyHtml) {
+  const el = document.getElementById("node-" + id);
+  el.classList.toggle("skipped", status === "skipped");
+  const badge = status === "skipped" ? '<span class="badge b-skipped">SKIPPED</span>' : '<span class="node-time">' + fmtNum(durMs, 1) + ' ms</span>';
+  el.innerHTML = '<div class="node-head"><div><div class="node-title">' + title + '</div><div class="node-sub">' + sub + '</div></div>' + badge + '</div><div class="node-body">' + bodyHtml + '</div>';
+}
+
+function renderTrace(tr) {
+  const c = tr.components;
+  const t = tr.timings;
+  const totalMs = Math.max(t.total_s * 1000, 1);
+
+  // Parallel Timeline Bar
+  const rows = [
+    { lbl: "Drafter (G)", c: c.drafter, col: "#2563eb" },
+    { lbl: "Retriever (R)", c: c.retriever, col: "#059669" },
+    { lbl: "Comparator (V)", c: c.comparator, col: "#d97706" },
+    { lbl: "Targeted Retr. (R2)", c: c.targeted_retriever, col: "#0d9488" },
+    { lbl: "Writer (F / G)", c: c.writer, col: "#7c3aed" },
+    { lbl: "Re-checker (V2)", c: c.rechecker, col: "#db2777" },
+  ];
+  let ganttHtml = rows.map(r => {
+    const skipped = !r.c || r.c.status === "skipped";
+    const s = skipped ? 0 : (r.c.start_ms || 0);
+    const d = skipped ? 0 : (r.c.duration_ms || 0);
+    const leftPct = Math.min(98, (s / totalMs) * 100);
+    const widthPct = skipped ? 0 : Math.max(1.5, Math.min(100 - leftPct, (d / totalMs) * 100));
+    return '<div class="gantt-row"><div class="gantt-lbl">' + r.lbl + '</div><div class="gantt-track">' +
+      (skipped ? '<span style="font-size:10px;color:#94a3b8;padding-left:6px;">skipped</span>'
+               : '<div class="gantt-bar" style="left:' + leftPct + '%;width:' + widthPct + '%;background:' + r.col + ';">' + fmtNum(d, 0) + ' ms</div>') +
+      '</div></div>';
+  }).join("");
+
+  document.getElementById("timeline-card").innerHTML =
+    '<div class="tl-header"><strong>Parallel Execution Timeline (Wall-Clock)</strong>' +
+    '<div class="tl-metrics">' +
+      '<span>Pipeline: <strong class="badge b-blue">' + esc(tr.pipeline) + (tr.domain_gate_enabled ? ' + GATE' : '') + '</strong></span>' +
+      '<span>R = <strong>' + fmtNum(t.R_s, 3) + 's</strong></span>' +
+      '<span>G = <strong>' + fmtNum(t.G_s, 3) + 's</strong></span>' +
+      '<span>V = <strong>' + fmtNum(t.V_s, 3) + 's</strong></span>' +
+      '<span>F = <strong>' + fmtNum(t.F_s, 3) + 's</strong></span>' +
+      '<span>Total = <strong>' + fmtNum(t.total_s, 3) + 's</strong></span>' +
+    '</div></div>' + ganttHtml;
+
+  // 1. Query
+  setNode("query", "Query", "Incoming user request", "executed", 0,
+    '<div style="font-weight:600;font-size:13px;">' + esc(tr.query) + '</div>');
+
+  // 2. Router
+  const rt = c.router;
+  setNode("router", "Router", "domain gate, predicted rework, spare compute", rt.status, rt.duration_ms,
+    '<div>Decision: <span class="badge b-purple">' + esc(rt.decision) + '</span> &nbsp; High-risk: <strong>' + rt.high_risk_detected + '</strong> &nbsp; Pred. rework: <strong>' + fmtPct(rt.predicted_rework) + '</strong></div>' +
+    '<div style="margin-top:4px;color:var(--muted);">' + esc(rt.reason) + '</div>');
+
+  // 3. Drafter
+  const dr = c.drafter;
+  setNode("drafter", "Drafter", "LLM, no evidence", dr.status, dr.duration_ms,
+    dr.status === "skipped" ? '<em>' + esc(dr.reason) + '</em>' :
+    '<div>' + (dr.aborted_early ? '<span class="badge b-low">ABORTED EARLY</span> ' : '') + '<span style="color:var(--muted);">Tokens: ' + dr.tokens_generated + '</span></div>' +
+    '<div style="margin-top:5px;">' + esc(dr.draft_text) + '</div>');
+
+  // 4. Retriever
+  const ret = c.retriever;
+  const chunksHtml = (ret.chunks || []).slice(0, 3).map(ch =>
+    '<div class="chunk-item"><div style="display:flex;justify-content:space-between;"><strong>' + esc(ch.paper_id) + ' (' + ch.year + ')</strong>' +
+    '<span>cos=' + fmtNum(ch.score, 3) + ' · trust=' + ch.trust_score + '</span></div>' +
+    '<div style="color:#334155;font-size:11.5px;margin-top:2px;">' + esc(ch.title.slice(0, 95)) + '</div></div>'
+  ).join("");
+  setNode("retriever", "Retriever", "allow-listed sources, confidence", ret.status, ret.duration_ms,
+    '<div>Calibrated Confidence: <strong>' + fmtNum(ret.confidence, 3) + '</strong> <span class="badge b-' + ret.confidence_band + '">' + ret.confidence_band + '</span> (top1=' + fmtNum(ret.raw_top1, 3) + ')</div>' + chunksHtml);
+
+  // 5. Claim extractor
+  const ce = c.claim_extractor;
+  setNode("claim_extractor", "Claim extractor", "atomic claims from the draft", ce.status, ce.duration_ms,
+    ce.status === "skipped" ? '<em>' + esc(ce.reason) + '</em>' :
+    (ce.claims || []).map((cl, i) => '<div class="claim-item"><strong>C' + (i+1) + ':</strong> ' + esc(cl) + '</div>').join(""));
+
+  // 6. Evidence extractor
+  const ee = c.evidence_extractor;
+  setNode("evidence_extractor", "Evidence extractor", "blind, structured fields", ee.status, ee.duration_ms,
+    ee.status === "skipped" ? '<em>Skipped in plain RAG</em>' :
+    (ee.evidence_claims || []).slice(0, 3).map((ev, i) =>
+      '<div class="claim-item"><strong>E' + (i+1) + ' [' + esc(ev.paper_id) + ', ' + ev.year + ']:</strong> ' + esc(ev.text.slice(0, 150)) + '...</div>'
+    ).join(""));
+
+  // 7. Comparator
+  const cmp = c.comparator;
+  setNode("comparator", "Comparator", "entailment first, LLM if ambiguous", cmp.status, cmp.duration_ms,
+    cmp.status === "skipped" ? '<em>' + esc(cmp.reason) + '</em>' :
+    '<div>Pairs scored (DeBERTa NLI): <strong>' + cmp.pairs_scored + '</strong> · Ambiguous: <strong>' + cmp.ambiguous_pairs + '</strong> · Source conflict: <strong>' + cmp.source_conflict + '</strong> · Omissions flagged: <strong>' + (cmp.omissions || []).length + '</strong></div>' +
+    ((cmp.omissions || []).length ? '<div style="margin-top:5px;color:#b45309;font-size:11.5px;"><strong>Missing from draft:</strong> ' + esc(cmp.omissions[0].evidence_text.slice(0, 180)) + '...</div>' : ''));
+
+  // 8. Claim ledger
+  const cl = c.claim_ledger;
+  let ledgerHtml = cl.status === "skipped" ? '<em>' + esc(cl.reason) + '</em>' :
+    '<div>' + Object.entries(cl.verdict_counts || {}).map(([k,v]) => '<span class="badge b-' + k + '" style="margin-right:5px;">' + k + ': ' + v + '</span>').join("") + '</div>' +
+    (cl.entries || []).map((e, i) =>
+      '<div class="ledger-item"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>C' + (i+1) + '</strong>' +
+      '<span><span class="badge b-' + e.verdict + '">' + e.verdict + '</span> <span style="font-size:10.5px;color:var(--muted);">ent=' + e.p_entail + ' con=' + e.p_contra + (e.targeted_retrieved ? ' · 2nd-ret' : '') + '</span></span></div>' +
+      '<div style="margin-top:3px;">' + esc(e.claim) + '</div>' +
+      (e.paper_id ? '<div style="font-size:11px;color:var(--muted);margin-top:2px;">Evidence [' + esc(e.paper_id) + ']: ' + esc((e.evidence_text || "").slice(0, 130)) + '...</div>' : '') + '</div>'
+    ).join("");
+  setNode("claim_ledger", "Claim ledger", "supported, contradicted, stale, unsupported · each claim linked to evidence", cl.status, cl.duration_ms, ledgerHtml);
+
+  // 9. Targeted retriever
+  const trn = c.targeted_retriever;
+  setNode("targeted_retriever", "Targeted retriever", "for unsupported claims", trn.status, trn.duration_ms,
+    trn.status === "skipped" ? '<em>' + esc(trn.reason) + '</em>' :
+    '<div>Queries run: <strong>' + trn.queries_run + '</strong><br/>Claims upgraded: <strong>' + trn.upgraded_claims + '</strong></div>');
+
+  // 10. Writer
+  const wr = c.writer;
+  setNode("writer", "Writer", "from the ledger, not the draft", wr.status, wr.duration_ms,
+    '<div>Action: <span class="badge b-blue">' + esc(wr.mode) + '</span></div>' +
+    '<div style="margin-top:5px;">' + esc(wr.answer_text) + '</div>');
+
+  // 11. Re-checker
+  const rc = c.rechecker;
+  setNode("rechecker", "Re-checker", "one round, then regenerate", rc.status, rc.duration_ms,
+    rc.status === "skipped" ? '<em>' + esc(rc.reason) + '</em>' :
+    '<div>Passed: <span class="badge ' + (rc.passed ? 'b-high' : 'b-low') + '">' + rc.passed + '</span><br/>Sentences checked: <strong>' + rc.sentences_checked + '</strong><br/>Regenerated: <strong>' + rc.regenerated_after_fail + '</strong></div>');
+
+  // 12. Answer
+  const ans = c.answer;
+  const tc = ans.trust_components || {};
+  setNode("answer", "Answer", "verified output & trust score", ans.status, 0,
+    '<div style="margin-bottom:5px;">Trust: <strong>' + fmtNum(ans.trust_score, 3) + '</strong> <span class="badge b-' + ans.trust_band + '">' + ans.trust_band + '</span></div>' +
+    '<div style="font-size:11px;color:var(--muted);margin-bottom:5px;">s_rate=' + tc.s_rate + ' · r_conf=' + tc.r_conf + ' · c_rate=' + tc.c_rate + '</div>' +
+    '<div style="font-weight:500;">' + esc(ans.final_text) + '</div>');
+
+  // 13. Monitoring
+  const mon = c.monitoring || {};
+  document.getElementById("node-monitoring").innerHTML =
+    '<div><strong>Monitoring</strong> <span style="color:var(--muted);">— canary queries, grader error rates, recalibration loop</span></div>' +
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">' +
+      '<span>Runs: <strong>' + (mon.total_runs ?? 0) + '</strong></span>' +
+      '<span>Pass rate: <strong>' + fmtPct(mon.running_pass_rate) + '</strong></span>' +
+      '<span>Rework rate: <strong>' + fmtPct(mon.running_rework_rate) + '</strong></span>' +
+      '<span>Abort rate: <strong>' + fmtPct(mon.running_abort_rate) + '</strong></span>' +
+      '<span>Domain rework est.: <strong>' + fmtPct(mon.domain_rework_estimate) + '</strong></span>' +
+    '</div>';
+
+  applyStepHighlight();
+}
+
+function renderResults() {
+  if (!SUMMARY) return;
+  const ov = SUMMARY.overall_local;
+  const tc = SUMMARY.trust_correlation;
+  const be = SUMMARY.break_even;
+  const dsHard = SUMMARY.by_slice.domain_specific_local.psv_hardened;
+  const dsGate = SUMMARY.by_slice.domain_specific_local.psv_hardened_gated;
+
+  document.getElementById("kpi-row").innerHTML = [
+    { lbl: "Corpus & Queries", val: "50 Papers · 44 Queries", hint: "6 domains · 100% Recall@4 in-corpus" },
+    { lbl: "Out-of-Corpus Abstention", val: fmtPct(ov.psv_hardened.ooc_abstain_rate), hint: "Hardened PSV vs 0% Plain RAG / Base" },
+    { lbl: "Domain Gate Latency Cut", val: fmtNum(dsHard.latency_p50_s) + "s → " + fmtNum(dsGate.latency_p50_s) + "s", hint: "62.6% faster on high-risk slice (+6.2pp prec)" },
+    { lbl: "Trust ↔ Correctness", val: "r = " + fmtNum(tc.pearson_r, 3), hint: "p = " + tc.pearson_p + " (High: 59% vs Low: 13%)" },
+    { lbl: "Break-Even R (at p=20%)", val: ">" + fmtNum(be.min_R_to_break_even_at_p20_s, 2) + "s", hint: "Measured V=" + fmtNum(be.measured_V_s,2) + "s, F=" + fmtNum(be.measured_F_s,2) + "s" },
+  ].map(k => '<div class="kpi"><div class="lbl">' + k.lbl + '</div><div class="val">' + k.val + '</div><div class="hint">' + k.hint + '</div></div>').join("");
+
+  const pipes = ["plain_rag", "psv_base", "psv_hardened", "psv_hardened_gated"];
+  const names = { plain_rag: "Plain RAG", psv_base: "PSV-RAG Base", psv_hardened: "PSV-RAG Hardened", psv_hardened_gated: "PSV-RAG Hardened (Gated)" };
+
+  // Overall table
+  document.getElementById("tbl-overall").innerHTML = '<table><thead><tr>' +
+    '<th>Pipeline</th><th>p50 Lat.</th><th>p95 Lat.</th><th>R p50</th><th>G p50</th><th>V p50</th><th>Pass</th><th>Rework</th><th>Abort</th><th>OOC Abstain</th><th>Gold Prec.</th><th>Mean Trust</th>' +
+    '</tr></thead><tbody>' + pipes.map(p => {
+      const s = ov[p];
+      return '<tr><td><strong>' + names[p] + '</strong></td><td>' + fmtNum(s.latency_p50_s) + 's</td><td>' + fmtNum(s.latency_p95_s) + 's</td>' +
+        '<td>' + fmtNum(s.R_p50_s, 3) + 's</td><td>' + fmtNum(s.G_p50_s) + 's</td><td>' + fmtNum(s.V_p50_s, 3) + 's</td>' +
+        '<td>' + fmtPct(s.draft_pass_rate) + '</td><td>' + fmtPct(s.rework_rate) + '</td><td>' + fmtPct(s.abort_rate) + '</td>' +
+        '<td>' + fmtPct(s.ooc_abstain_rate) + '</td><td><strong>' + fmtPct(s.factual_precision_in_corpus) + '</strong></td><td>' + fmtNum(s.trust_mean_shipped, 3) + '</td></tr>';
+    }).join("") + '</tbody></table>';
+
+  // Domain-shift table
+  let dsRows = "";
+  ["general_knowledge", "domain_specific_local"].forEach(sl => {
+    pipes.forEach(p => {
+      const s = SUMMARY.by_slice[sl][p];
+      dsRows += '<tr><td>' + (sl === "domain_specific_local" ? '<span class="badge b-low">Domain-Specific Local</span>' : '<span class="badge b-blue">General Knowledge</span>') + '</td>' +
+        '<td><strong>' + names[p] + '</strong></td><td>' + fmtNum(s.latency_p50_s) + 's</td><td>' + fmtPct(s.draft_error_rate) + '</td>' +
+        '<td>' + fmtPct(s.grader_catch_rate) + '</td><td>' + fmtPct(s.rework_rate) + '</td><td><strong>' + fmtPct(s.factual_precision_in_corpus) + '</strong></td><td>' + fmtNum(s.trust_mean_shipped, 3) + '</td></tr>';
+    });
+  });
+  document.getElementById("tbl-domain-shift").innerHTML = '<table><thead><tr>' +
+    '<th>Query Slice</th><th>Pipeline</th><th>p50 Lat.</th><th>Draft Error Rate</th><th>Grader Catch Rate</th><th>Rework Rate</th><th>Gold Precision</th><th>Mean Trust</th>' +
+    '</tr></thead><tbody>' + dsRows + '</tbody></table>';
+
+  // Simulated slow retrieval table
+  let simRows = "";
+  ["+1.0s", "+1.5s"].forEach(d => {
+    pipes.forEach(p => {
+      const s = SUMMARY.simulated_slow_retrieval[d][p];
+      simRows += '<tr><td><span class="badge b-medium">Simulated ' + d + ' R</span></td><td><strong>' + names[p] + '</strong></td>' +
+        '<td>' + fmtNum(s.latency_p50_s) + 's</td><td>' + fmtNum(s.latency_p95_s) + 's</td><td>' + fmtPct(s.rework_rate) + '</td><td>' + fmtPct(s.abort_rate) + '</td></tr>';
+    });
+  });
+  document.getElementById("tbl-sim").innerHTML = '<table><thead><tr>' +
+    '<th>Simulated Condition</th><th>Pipeline</th><th>p50 Lat.</th><th>p95 Lat.</th><th>Rework Rate</th><th>Abort Rate</th>' +
+    '</tr></thead><tbody>' + simRows + '</tbody></table>';
+
+  // By domain table
+  let domRows = "";
+  Object.keys(SUMMARY.by_domain).forEach(dom => {
+    const sp = SUMMARY.by_domain[dom].plain_rag;
+    const sh = SUMMARY.by_domain[dom].psv_hardened_gated;
+    domRows += '<tr><td><strong>' + dom + '</strong></td><td>' + sp.n + '</td><td>' + fmtNum(sp.latency_p50_s) + 's</td><td>' + fmtPct(sp.factual_precision_in_corpus) + '</td>' +
+      '<td>' + fmtNum(sh.latency_p50_s) + 's</td><td>' + fmtPct(sh.factual_precision_in_corpus) + '</td><td>' + fmtNum(sh.trust_mean_shipped, 3) + '</td></tr>';
+  });
+  document.getElementById("tbl-by-domain").innerHTML = '<table><thead><tr>' +
+    '<th>Domain</th><th>Queries</th><th>Plain RAG p50</th><th>Plain RAG Prec.</th><th>Hardened (Gated) p50</th><th>Hardened (Gated) Prec.</th><th>Hardened Mean Trust</th>' +
+    '</tr></thead><tbody>' + domRows + '</tbody></table>';
+
+  // Trust summary
+  const bb = tc.gold_precision_by_trust_band || {};
+  document.getElementById("trust-summary").innerHTML =
+    '<p><strong>Formula:</strong> <code>Trust = clip(0.45·s_rate + 0.25·r_conf + 0.15·agree + 0.15·(1 - u_rate) - 0.50·c_rate - 0.15·unsourced_pen + recheck_bonus, 0, 1)</code></p>' +
+    '<p><strong>Correlation on shipped in-corpus answers (n=' + tc.n_shipped_in_corpus + '):</strong> Pearson <strong>r = ' + fmtNum(tc.pearson_r, 4) + '</strong> (p = ' + tc.pearson_p + '), Spearman <strong>ρ = ' + fmtNum(tc.spearman_rho, 4) + '</strong> (p = ' + tc.spearman_p + ').</p>' +
+    '<table><thead><tr><th>Trust Band</th><th>Shipped Count</th><th>Mean Independent Gold Factual Precision</th></tr></thead><tbody>' +
+    ["high", "medium", "low"].map(b => '<tr><td><span class="badge b-' + b + '">' + b + '</span></td><td>' + (bb[b]?.n ?? 0) + '</td><td><strong>' + fmtPct(bb[b]?.mean_gold_precision) + '</strong></td></tr>').join("") +
+    '</tbody></table>';
+}
+
+init();
+</script>
+</body>
+</html>
